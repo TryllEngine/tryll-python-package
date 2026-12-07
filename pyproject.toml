@@ -1,0 +1,67 @@
+[project]
+name = "tryll-client"
+dynamic = ["version"]
+description = "Python client library for the Tryll on-device SLM server"
+readme = "README.md"
+# The text is docs/legal/LICENSE.md; the release copies it in as LICENSE.md, and
+# hatchling ships it in the wheel's .dist-info/licenses/.
+license = "LicenseRef-Tryll"
+requires-python = ">=3.11"
+authors = [{ name = "Tryll" }]
+keywords = ["tryll", "llm", "slm", "local-inference", "npc", "game-ai"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Games/Entertainment",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = [
+    "flatbuffers>=24.3.25",
+]
+
+[project.urls]
+Documentation = "https://docs.tryllengine.com/v0.11/"
+"API Reference" = "https://docs.tryllengine.com/v0.11/reference/client-api/python/"
+License = "https://docs.tryllengine.com/latest/reference/legal/licence.html"
+Source = "https://github.com/TryllEngine/tryll-python-package"
+Issues = "https://github.com/TryllEngine/tryll-python-package/issues"
+Changelog = "https://github.com/TryllEngine/tryll-python-package/blob/main/CHANGELOG.md"
+
+# `tryll-client install` downloads the server this client starts; the same
+# commands run as `python -m tryll_client`.
+[project.scripts]
+tryll-client = "tryll_client.cli:main"
+
+# Test configuration only: the wheel packs tryll_client/ and never reads this.
+[tool.pytest.ini_options]
+markers = [
+    "live: starts a built tryll_server (some tests also load a real model). Deselect with -m \"not live\".",
+]
+
+[build-system]
+# 1.27 is the first to read a PEP 639 licence expression.
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+# Release stamps tryll_client/_version.py from the repo-root VERSION file.
+[tool.hatch.version]
+path = "tryll_client/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tryll_client"]
+
+# The release also writes tryll_client/_server_pin.json and tryll_client/LICENSE.md
+# into its export tree, where hatchling packs them like any package file. They are
+# not in the source tree, so they must not be force-included here: a missing forced
+# file would break a source checkout's editable install.
+
+# AGENTS.md ships inside the package too, so a pip-only install still carries it.
+[tool.hatch.build.targets.wheel.force-include]
+"AGENTS.md" = "tryll_client/AGENTS.md"
